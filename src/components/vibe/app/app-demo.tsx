@@ -120,7 +120,7 @@ export function AppDemo({ onExit }: { onExit: () => void }) {
   // Not authenticated — show the auth flow (centered card, no phone bezel).
   if (!me) {
     return (
-      <div className="relative min-h-dvh grid place-items-center px-4 py-10">
+      <div className="relative min-h-dvh w-full grid place-items-center v-bg-page px-3 py-3 sm:px-6 sm:py-6">
         <AuthScreen onSuccess={handleAuthSuccess} />
       </div>
     );

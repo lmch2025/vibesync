@@ -139,30 +139,30 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
+  const otpSlotClass =
+    "h-12 w-11 sm:h-14 sm:w-12 text-lg sm:text-xl font-semibold rounded-xl border border-input bg-muted/40 dark:bg-white/[0.04] text-foreground";
+
   return (
     <motion.div
       animate={shakeControls}
-      className="immersive relative w-full max-w-md h-[600px] sm:h-[680px] rounded-[2rem] overflow-hidden shadow-2xl ring-1 ring-white/10 v-bg-page text-white"
+      className="relative flex w-full max-w-[420px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border v-surface-solid v-fg shadow-xl"
     >
-      <div className="absolute inset-0 vibe-gradient-soft" />
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="v-ambient-orb absolute -top-20 -left-20 h-64 w-64 rounded-full bg-primary/30 blur-3xl animate-float-slow" />
-        <div className="v-ambient-orb absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-accent/30 blur-3xl animate-float-slow" style={{ animationDelay: "2s" }} />
+      {/* En-tête épuré — logo et sélecteur de langue sans chevauchement */}
+      <div className="shrink-0 flex items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+        <VibeLogo className="[&_svg]:h-8 [&_svg]:w-8" />
+        <LangSwitcher tone="default" />
       </div>
-      {/* Sélecteur de langue — le visiteur peut changer avant de se connecter. */}
-      <LangSwitcher tone="onDark" className="absolute top-3 right-3 z-20" />
-      <div className="relative z-10 h-full flex flex-col px-6 pt-10 pb-8 overflow-y-auto no-scrollbar">
-        <div className="flex justify-center mb-6">
-          <VibeLogo className="[&_span:last-child]:text-white" />
-        </div>
 
+      {/* Corps scrollable sur petits écrans ou clavier ouvert */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6 flex flex-col">
         <AnimatePresence mode="wait">
           {step === "phone" && (
-            <motion.div key="phone" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="flex-1 flex flex-col">
-              <h2 className="font-display text-2xl font-bold text-center mb-2">{t("auth.title")}</h2>
-              <p className="text-sm text-white/75 text-center mb-8">
+            <motion.div key="phone" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex-1 flex flex-col">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-center text-foreground mb-1.5">{t("auth.title")}</h2>
+              <p className="text-sm text-muted-foreground text-center mb-6">
                 {t("auth.subtitle")}
               </p>
+              <label className="text-xs font-semibold text-muted-foreground mb-2">{t("auth.phone")}</label>
               <PhoneField
                 value={{ country, local: phone }}
                 onChange={(v) => {
@@ -176,7 +176,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
               <button
                 onClick={checkPhone}
                 disabled={loading}
-                className="mt-4 h-12 rounded-2xl vibe-gradient text-white font-semibold vibe-glow flex items-center justify-center gap-2 active:scale-95 transition disabled:opacity-60"
+                className="mt-5 h-11 sm:h-12 w-full rounded-2xl bg-foreground text-background font-semibold shadow-sm hover:bg-foreground/90 flex items-center justify-center gap-2 active:scale-[0.98] transition disabled:opacity-60"
               >
                 {loading ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /> {t("auth.checking")}</>
@@ -184,26 +184,35 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
                   <>{t("auth.continue")} <ArrowRight className="h-4 w-4" /></>
                 )}
               </button>
-              <p className="text-[11px] text-white/70 text-center mt-6 leading-relaxed">
+              <p className="text-[11px] text-muted-foreground text-center mt-4 leading-relaxed">
                 {t("auth.legal")}
               </p>
             </motion.div>
           )}
 
           {step === "pin-create" && (
-            <motion.div key="pin-create" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="flex-1 flex flex-col">
-              <ShieldCheck className="h-10 w-10 text-primary mx-auto mb-3" />
-              <h2 className="font-display text-2xl font-bold text-center mb-2">{t("auth.pinCreateTitle")}</h2>
-              <p className="text-sm text-white/75 text-center mb-8">
+            <motion.div key="pin-create" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex-1 flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => setStep("phone")}
+                className="self-start mb-3 text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 transition"
+              >
+                <ArrowLeft className="h-4 w-4" /> {t("auth.back")}
+              </button>
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-foreground">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-center text-foreground mb-1.5">{t("auth.pinCreateTitle")}</h2>
+              <p className="text-sm text-muted-foreground text-center mb-6">
                 {t("auth.pinCreateHint")}
               </p>
               <div className="flex justify-center">
                 <InputOTP maxLength={4} value={pin} onChange={(v) => { if (v.length > pin.length) digitTap(); setPin(v); }}>
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={1} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={2} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={3} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
+                  <InputOTPGroup className="gap-2">
+                    <InputOTPSlot index={0} className={otpSlotClass} />
+                    <InputOTPSlot index={1} className={otpSlotClass} />
+                    <InputOTPSlot index={2} className={otpSlotClass} />
+                    <InputOTPSlot index={3} className={otpSlotClass} />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
@@ -213,7 +222,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     onClick={() => setStep("pin-confirm")}
-                    className="mt-6 h-12 rounded-2xl vibe-gradient text-white font-semibold vibe-glow flex items-center justify-center gap-2 active:scale-95 transition"
+                    className="mt-5 h-11 sm:h-12 w-full rounded-2xl bg-foreground text-background font-semibold shadow-sm hover:bg-foreground/90 flex items-center justify-center gap-2 active:scale-[0.98] transition"
                   >
                     {t("auth.continue")} <ArrowRight className="h-4 w-4" />
                   </motion.button>
@@ -223,16 +232,24 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
           )}
 
           {step === "pin-confirm" && (
-            <motion.div key="pin-confirm" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="flex-1 flex flex-col">
-              <button onClick={() => setStep("pin-create")} className="self-start mb-4 text-sm text-white/75 hover:text-white flex items-center gap-1">
+            <motion.div key="pin-confirm" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex-1 flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmPin("");
+                  setStep("pin-create");
+                }}
+                className="self-start mb-3 text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 transition"
+              >
                 <ArrowLeft className="h-4 w-4" /> {t("auth.back")}
               </button>
-              <h2 className="font-display text-2xl font-bold text-center mb-2">{t("auth.pinConfirmTitle")}</h2>
-              <p className="text-sm text-white/75 text-center mb-8">{t("auth.pinConfirmHint")}</p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-center text-foreground mb-1.5">{t("auth.pinConfirmTitle")}</h2>
+              <p className="text-sm text-muted-foreground text-center mb-6">{t("auth.pinConfirmHint")}</p>
               <div className="flex justify-center">
                 <InputOTP
                   maxLength={4}
                   value={confirmPin}
+                  disabled={loading}
                   onChange={(v) => {
                     if (v.length > confirmPin.length) digitTap();
                     setConfirmPin(v);
@@ -240,16 +257,16 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
                     else if (v.length === 4 && v !== pin) authError(t("auth.pinMismatch"));
                   }}
                 >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={1} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={2} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={3} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
+                  <InputOTPGroup className="gap-2">
+                    <InputOTPSlot index={0} className={otpSlotClass} />
+                    <InputOTPSlot index={1} className={otpSlotClass} />
+                    <InputOTPSlot index={2} className={otpSlotClass} />
+                    <InputOTPSlot index={3} className={otpSlotClass} />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
               {loading && (
-                <p className="text-center text-sm text-white/75 mt-6 flex items-center justify-center gap-2">
+                <p className="text-center text-sm text-muted-foreground mt-5 flex items-center justify-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" /> {t("auth.creatingAccount")}
                 </p>
               )}
@@ -257,20 +274,26 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
           )}
 
           {step === "pin-login" && (
-            <motion.div key="pin-login" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="flex-1 flex flex-col">
-              <button onClick={() => setStep("phone")} className="self-start mb-4 text-sm text-white/75 hover:text-white flex items-center gap-1">
+            <motion.div key="pin-login" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex-1 flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => setStep("phone")}
+                className="self-start mb-3 text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 transition"
+              >
                 <ArrowLeft className="h-4 w-4" /> {t("auth.back")}
               </button>
-              <KeyRound className="h-10 w-10 text-primary mx-auto mb-3" />
-              <h2 className="font-display text-2xl font-bold text-center mb-2">{t("auth.pinLoginTitle")}</h2>
-              <p className="text-sm text-white/75 text-center mb-8">{t("auth.pinLoginHint")}</p>
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-foreground">
+                <KeyRound className="h-5 w-5" />
+              </div>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-center text-foreground mb-1.5">{t("auth.pinLoginTitle")}</h2>
+              <p className="text-sm text-muted-foreground text-center mb-6">{t("auth.pinLoginHint")}</p>
               <div className="flex justify-center">
-                <InputOTP maxLength={4} value={pin} onChange={(v) => { if (v.length > pin.length) digitTap(); setPin(v); }}>
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={1} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={2} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
-                    <InputOTPSlot index={3} className="h-14 w-12 text-xl border-white/15 bg-white/5 text-white rounded-xl" />
+                <InputOTP maxLength={4} value={pin} disabled={loading} onChange={(v) => { if (v.length > pin.length) digitTap(); setPin(v); }}>
+                  <InputOTPGroup className="gap-2">
+                    <InputOTPSlot index={0} className={otpSlotClass} />
+                    <InputOTPSlot index={1} className={otpSlotClass} />
+                    <InputOTPSlot index={2} className={otpSlotClass} />
+                    <InputOTPSlot index={3} className={otpSlotClass} />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
@@ -279,8 +302,9 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
                   <motion.button
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
+                    disabled={loading}
                     onClick={login}
-                    className="mt-6 h-12 rounded-2xl vibe-gradient text-white font-semibold vibe-glow flex items-center justify-center gap-2 active:scale-95 transition"
+                    className="mt-5 h-11 sm:h-12 w-full rounded-2xl bg-foreground text-background font-semibold shadow-sm hover:bg-foreground/90 flex items-center justify-center gap-2 active:scale-[0.98] transition disabled:opacity-60"
                   >
                     {loading ? (
                       <><Loader2 className="h-4 w-4 animate-spin" /> {t("auth.signingIn")}</>
